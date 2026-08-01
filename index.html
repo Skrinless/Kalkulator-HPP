@@ -520,7 +520,7 @@
         <div class="profit" id="rProfit">Profit/unit: Rp 0 · Profit/batch: Rp 0</div>
       </div>
 
-      <div class="stamp">Dibuat dengan Kalkulator HPP</div>
+      <div class="stamp">Dibuat dengan Kalkulator HPP - Vagabyte</div>
     </div>
   </div>
 </div>
@@ -760,7 +760,7 @@ function exportPDF(){
   doc.text(`Margin: ${data.margin}%  ·  Profit/unit: ${rupiah(data.profitUnit)}  ·  Profit/batch: ${rupiah(data.profitBatch)}`, 10, y, {maxWidth:128}); y+=10;
 
   doc.setFontSize(8); doc.setTextColor(140);
-  doc.text('Dibuat dengan Kalkulator HPP', 74, y, {align:'center'});
+  doc.text('Dibuat dengan Kalkulator HPP - Vagabyte', 74, y, {align:'center'});
 
   const filename = (data.prodName || 'produk').replace(/[^a-z0-9]+/gi,'-').toLowerCase();
   doc.save(`hpp-${filename}.pdf`);
