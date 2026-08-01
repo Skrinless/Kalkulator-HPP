@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator HPP — Buku Kas Digital</title>
+<meta name="description" content="Berhenti kira-kira harga jual. Hitung HPP dan untung dengan pasti, langsung dari HP-mu.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3F6B4F">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --paper:#F2EDE1;
+    --paper-dark:#E7DFCB;
+    --ink:#2B2E26;
+    --ink-soft:#5B5B4F;
+    --ledger:#3F6B4F;
+    --ledger-dark:#2C4D38;
+    --amber:#B8863B;
+    --red:#A63D40;
+    --line:#C9BFA6;
+    --white:#FBF9F3;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', 'Segoe UI', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  @font-face{
+    font-family:'Ledger Slab';
+    src:local('Zilla Slab'), local('Roboto Slab');
+  }
+  header.top{
+    background:var(--ledger-dark);
+    color:var(--white);
+    padding:22px 20px 26px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.top::after{
+    content:"";
+    position:absolute;
+    left:0;right:0;bottom:0;
+    height:6px;
+    background:repeating-linear-gradient(90deg,var(--amber) 0 14px, transparent 14px 28px);
+    opacity:.55;
+  }
+  header.top h1{
+    margin:0;
+    font-family:'Zilla Slab','Roboto Slab',Georgia,serif;
+    font-weight:700;
+    font-size:clamp(22px,5vw,30px);
+    letter-spacing:.2px;
+  }
+  header.top p{
+    margin:6px 0 0;
+    color:#D8CFAE;
+    font-size:13.5px;
+  }
+  .wrap{
+    max-width:1040px;
+    margin:0 auto;
+    padding:18px 16px 60px;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:18px;
+  }
+  @media(min-width:860px){
+    .wrap{grid-template-columns: 1.15fr .85fr; align-items:start;}
+  }
+  .card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px 16px;
+  }
+  .card h2{
+    font-family:'Zilla Slab','Roboto Slab',Georgia,serif;
+    font-size:16.5px;
+    margin:0 0 4px;
+    color:var(--ledger-dark);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .card h2 .num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    background:var(--ledger);
+    color:var(--white);
+    padding:2px 7px;
+    border-radius:5px;
+  }
+  .sub{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin:0 0 14px;
+  }
+  .field-name{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    font-size:15px;
+    font-family:'Zilla Slab','Roboto Slab',Georgia,serif;
+    font-weight:600;
+    background:var(--paper);
+    color:var(--ink);
+    margin-bottom:14px;
+  }
+  table.rows{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:8px;
+  }
+  table.rows th{
+    text-align:left;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-soft);
+    padding:0 6px 6px;
+    font-weight:600;
+  }
+  table.rows td{
+    padding:4px 4px;
+    vertical-align:middle;
+  }
+  table.rows input{
+    width:100%;
+    padding:8px 8px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-size:14px;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Mono',monospace;
+  }
+  table.rows input.nm{
+    font-family:'IBM Plex Sans','Segoe UI',sans-serif;
+  }
+  .col-sub{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+    text-align:right;
+    padding-right:4px;
+    min-width:78px;
+  }
+  .del{
+    background:none;
+    border:none;
+    color:var(--red);
+    font-size:18px;
+    cursor:pointer;
+    line-height:1;
+    padding:4px 6px;
+  }
+  .add-row{
+    background:none;
+    border:1px dashed var(--ledger);
+    color:var(--ledger-dark);
+    border-radius:7px;
+    padding:7px 12px;
+    font-size:13px;
+    cursor:pointer;
+    font-weight:600;
+    margin-top:2px;
+  }
+  .add-row:hover{background:#EDF3EE;}
+  .grid2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:16px;
+  }
+  .fieldset{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .fieldset label{
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--ink-soft);
+    font-weight:600;
+  }
+  .fieldset input{
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    font-size:15px;
+    font-family:'IBM Plex Mono',monospace;
+    background:var(--paper);
+  }
+  .divider{
+    border:none;
+    border-top:1px dashed var(--line);
+    margin:16px 0;
+  }
+  .btn-row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:16px;
+  }
+  .btn{
+    flex:1;
+    min-width:120px;
+    padding:11px 14px;
+    border-radius:8px;
+    border:1px solid transparent;
+    font-size:13.5px;
+    font-weight:700;
+    cursor:pointer;
+    text-align:center;
+  }
+  .btn-primary{background:var(--ledger); color:var(--white);}
+  .btn-primary:hover{background:var(--ledger-dark);}
+  .btn-ghost{background:var(--white); color:var(--ledger-dark); border-color:var(--ledger);}
+  .btn-ghost:hover{background:#EDF3EE;}
+
+  /* Receipt / nota */
+  .receipt-wrap{position:sticky; top:14px;}
+  .receipt{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:22px 18px 26px;
+    font-family:'IBM Plex Mono',monospace;
+    position:relative;
+    box-shadow:0 10px 24px -12px rgba(43,46,38,.25);
+  }
+  .receipt::before, .receipt::after{
+    content:"";
+    position:absolute; left:0; right:0; height:10px;
+    background:
+      radial-gradient(circle at 8px 5px, var(--paper) 5px, transparent 5.5px) repeat-x;
+    background-size:16px 10px;
+  }
+  .receipt::before{top:-5px;}
+  .receipt::after{bottom:-5px; transform:rotate(180deg);}
+  .receipt h3{
+    text-align:center;
+    font-family:'Zilla Slab','Roboto Slab',Georgia,serif;
+    font-size:16px;
+    letter-spacing:.08em;
+    margin:0 0 2px;
+    color:var(--ledger-dark);
+    text-transform:uppercase;
+  }
+  .receipt .prod-name{
+    text-align:center;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-bottom:14px;
+  }
+  .receipt hr{
+    border:none;
+    border-top:1px dashed var(--line);
+    margin:10px 0;
+  }
+  .rline{
+    display:flex;
+    justify-content:space-between;
+    font-size:12.5px;
+    padding:2px 0;
+    color:var(--ink-soft);
+  }
+  .rline span:last-child{color:var(--ink);}
+  .rline.total{
+    font-size:14px;
+    font-weight:700;
+    color:var(--ink);
+    padding-top:6px;
+  }
+  .result-block{
+    margin-top:14px;
+    padding:14px 12px;
+    background:var(--paper);
+    border-radius:8px;
+    border:1px solid var(--line);
+  }
+  .result-block .big{
+    font-size:22px;
+    font-weight:700;
+    color:var(--ledger-dark);
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .result-block .lbl{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-soft);
+    margin-bottom:2px;
+  }
+  .result-block .profit{color:var(--amber); font-size:15px; font-weight:700; margin-top:6px;}
+  .stamp{
+    margin-top:16px;
+    text-align:center;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:5px 0;
+  }
+  .saved-list{margin-top:10px; display:flex; flex-direction:column; gap:6px;}
+  .saved-item{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 10px; background:var(--paper); border:1px solid var(--line);
+    border-radius:7px; font-size:13px;
+  }
+  .saved-item button{
+    background:none; border:none; color:var(--ledger-dark); font-weight:700;
+    font-size:12px; cursor:pointer; margin-left:6px;
+  }
+  .saved-item .del2{color:var(--red);}
+  .empty-note{font-size:12.5px; color:var(--ink-soft); font-style:italic;}
+  @media print{
+    header.top, .card.input-card, .btn-row, .saved-list-card{display:none !important;}
+    body{background:#fff;}
+    .wrap{display:block; padding:0;}
+    .receipt{box-shadow:none; border:1px solid #999;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Kalkulator HPP</h1>
+  <p>Berhenti kira-kira harga jual. Hitung HPP dan untung dengan pasti, langsung dari HP-mu.</p>
+</header>
+
+<div class="wrap">
+  <div>
+    <div class="card input-card">
+      <h2><span class="num">01</span> Nama Produk</h2>
+      <input id="prodName" class="field-name" placeholder="mis. Nasi Goreng Spesial / Sabun Cuci 500ml" />
+
+      <h2><span class="num">02</span> Bahan Baku</h2>
+      <p class="sub">Tambahkan tiap bahan yang dipakai untuk satu batch produksi.</p>
+      <table class="rows" id="bahanTable">
+        <thead>
+          <tr><th style="width:36%">Bahan</th><th style="width:16%">Jumlah</th><th style="width:20%">Satuan</th><th style="width:20%">Harga/Satuan</th><th></th></tr>
+        </thead>
+        <tbody id="bahanBody"></tbody>
+      </table>
+      <button class="add-row" onclick="addBahan()">+ Tambah Bahan</button>
+
+      <hr class="divider">
+
+      <h2><span class="num">03</span> Biaya Tambahan</h2>
+      <p class="sub">Tenaga kerja, kemasan, gas/listrik, ongkir bahan, dll — per batch.</p>
+      <table class="rows" id="biayaTable">
+        <thead>
+          <tr><th style="width:60%">Keterangan</th><th style="width:32%">Jumlah (Rp)</th><th></th></tr>
+        </thead>
+        <tbody id="biayaBody"></tbody>
+      </table>
+      <button class="add-row" onclick="addBiaya()">+ Tambah Biaya</button>
+
+      <hr class="divider">
+
+      <h2><span class="num">04</span> Produksi &amp; Margin</h2>
+      <div class="grid2">
+        <div class="fieldset">
+          <label>Jumlah Unit Dihasilkan</label>
+          <input type="number" id="jumlahUnit" min="1" value="1" oninput="calc()">
+        </div>
+        <div class="fieldset">
+          <label>Margin Diinginkan (%)</label>
+          <input type="number" id="margin" min="0" value="30" oninput="calc()">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveProduct()">Simpan Produk</button>
+        <button class="btn btn-ghost" onclick="exportPDF()">Unduh PDF</button>
+        <button class="btn btn-ghost" onclick="window.print()">Cetak</button>
+      </div>
+    </div>
+
+    <div class="card saved-list-card" style="margin-top:16px;">
+      <h2><span class="num">05</span> Produk Tersimpan</h2>
+      <div id="savedList" class="saved-list"><p class="empty-note">Belum ada produk tersimpan.</p></div>
+    </div>
+  </div>
+
+  <div class="receipt-wrap">
+    <div class="receipt" id="receipt">
+      <h3>Nota HPP</h3>
+      <div class="prod-name" id="rProdName">— Produk Belum Diberi Nama —</div>
+      <div id="rBahanLines"></div>
+      <hr>
+      <div id="rBiayaLines"></div>
+      <hr>
+      <div class="rline"><span>Total Biaya</span><span id="rTotalBiaya">Rp 0</span></div>
+      <div class="rline"><span>Jumlah Unit</span><span id="rJumlahUnit">1</span></div>
+
+      <div class="result-block">
+        <div class="lbl">HPP per Unit</div>
+        <div class="big" id="rHpp">Rp 0</div>
+        <div class="lbl" style="margin-top:10px;">Harga Jual Disarankan</div>
+        <div class="big" id="rHarga">Rp 0</div>
+        <div class="profit" id="rProfit">Profit/unit: Rp 0 · Profit/batch: Rp 0</div>
+      </div>
+
+      <div class="stamp">Dibuat dengan Kalkulator HPP</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let bahanRows = [];
+let biayaRows = [];
+let idCounter = 0;
+
+function newId(){ return 'r' + (idCounter++); }
+
+function addBahan(nama='', jumlah='', satuan='', harga=''){
+  const id = newId();
+  bahanRows.push(id);
+  const tr = document.createElement('tr');
+  tr.id = id;
+  tr.innerHTML = `
+    <td><input class="nm" data-f="nama" value="${nama}" placeholder="mis. Beras"></td>
+    <td><input type="number" data-f="jumlah" value="${jumlah}" placeholder="0" oninput="calc()"></td>
+    <td><input data-f="satuan" value="${satuan}" placeholder="kg/pcs"></td>
+    <td><input type="number" data-f="harga" value="${harga}" placeholder="0" oninput="calc()"></td>
+    <td><button class="del" onclick="removeRow('${id}', bahanRows)">×</button></td>
+  `;
+  document.getElementById('bahanBody').appendChild(tr);
+  calc();
+}
+
+function addBiaya(nama='', jumlah=''){
+  const id = newId();
+  biayaRows.push(id);
+  const tr = document.createElement('tr');
+  tr.id = id;
+  tr.innerHTML = `
+    <td><input class="nm" data-f="nama" value="${nama}" placeholder="mis. Ongkos Kemasan"></td>
+    <td><input type="number" data-f="jumlah" value="${jumlah}" placeholder="0" oninput="calc()"></td>
+    <td><button class="del" onclick="removeRow('${id}', biayaRows)">×</button></td>
+  `;
+  document.getElementById('biayaBody').appendChild(tr);
+  calc();
+}
+
+function removeRow(id, arr){
+  const el = document.getElementById(id);
+  if(el) el.remove();
+  const idx = arr.indexOf(id);
+  if(idx > -1) arr.splice(idx,1);
+  calc();
+}
+
+function rupiah(n){
+  if(isNaN(n)) n = 0;
+  return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+}
+
+function getBahanData(){
+  return bahanRows.map(id=>{
+    const tr = document.getElementById(id);
+    if(!tr) return null;
+    const nama = tr.querySelector('[data-f="nama"]').value || 'Bahan';
+    const jumlah = parseFloat(tr.querySelector('[data-f="jumlah"]').value) || 0;
+    const satuan = tr.querySelector('[data-f="satuan"]').value || '';
+    const harga = parseFloat(tr.querySelector('[data-f="harga"]').value) || 0;
+    return {nama, jumlah, satuan, harga, subtotal: jumlah*harga};
+  }).filter(Boolean);
+}
+
+function getBiayaData(){
+  return biayaRows.map(id=>{
+    const tr = document.getElementById(id);
+    if(!tr) return null;
+    const nama = tr.querySelector('[data-f="nama"]').value || 'Biaya';
+    const jumlah = parseFloat(tr.querySelector('[data-f="jumlah"]').value) || 0;
+    return {nama, jumlah};
+  }).filter(Boolean);
+}
+
+function calc(){
+  const prodName = document.getElementById('prodName').value.trim();
+  const bahan = getBahanData();
+  const biaya = getBiayaData();
+  const jumlahUnit = Math.max(parseFloat(document.getElementById('jumlahUnit').value) || 1, 1);
+  const margin = parseFloat(document.getElementById('margin').value) || 0;
+
+  const totalBahan = bahan.reduce((s,b)=>s+b.subtotal,0);
+  const totalBiaya = biaya.reduce((s,b)=>s+b.jumlah,0);
+  const totalKeseluruhan = totalBahan + totalBiaya;
+  const hpp = totalKeseluruhan / jumlahUnit;
+  const hargaJual = hpp * (1 + margin/100);
+  const profitUnit = hargaJual - hpp;
+  const profitBatch = profitUnit * jumlahUnit;
+
+  document.getElementById('rProdName').textContent = prodName || '— Produk Belum Diberi Nama —';
+
+  const bLines = bahan.map(b=>`<div class="rline"><span>${b.nama} (${b.jumlah}${b.satuan?' '+b.satuan:''})</span><span>${rupiah(b.subtotal)}</span></div>`).join('');
+  document.getElementById('rBahanLines').innerHTML = bLines || '<div class="rline"><span>Belum ada bahan</span><span>—</span></div>';
+
+  const cLines = biaya.map(b=>`<div class="rline"><span>${b.nama}</span><span>${rupiah(b.jumlah)}</span></div>`).join('');
+  document.getElementById('rBiayaLines').innerHTML = cLines || '<div class="rline"><span>Tidak ada biaya tambahan</span><span>—</span></div>';
+
+  document.getElementById('rTotalBiaya').textContent = rupiah(totalKeseluruhan);
+  document.getElementById('rJumlahUnit').textContent = jumlahUnit;
+  document.getElementById('rHpp').textContent = rupiah(hpp);
+  document.getElementById('rHarga').textContent = rupiah(hargaJual);
+  document.getElementById('rProfit').textContent = `Profit/unit: ${rupiah(profitUnit)} · Profit/batch: ${rupiah(profitBatch)}`;
+
+  return {prodName, bahan, biaya, jumlahUnit, margin, totalBahan, totalBiaya, totalKeseluruhan, hpp, hargaJual, profitUnit, profitBatch};
+}
+
+// ---- localStorage persistence ----
+const STORAGE_KEY = 'hpp_products_v1';
+
+function loadSaved(){
+  try{
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  }catch(e){ return []; }
+}
+
+function persistSaved(list){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+function saveProduct(){
+  const data = calc();
+  if(!data.prodName){
+    alert('Isi nama produk dulu sebelum menyimpan.');
+    return;
+  }
+  const list = loadSaved();
+  const existingIdx = list.findIndex(p=>p.prodName.toLowerCase()===data.prodName.toLowerCase());
+  const record = {
+    prodName: data.prodName,
+    bahan: data.bahan,
+    biaya: data.biaya,
+    jumlahUnit: data.jumlahUnit,
+    margin: data.margin,
+    savedAt: new Date().toISOString()
+  };
+  if(existingIdx > -1){
+    list[existingIdx] = record;
+  }else{
+    list.push(record);
+  }
+  persistSaved(list);
+  renderSavedList();
+  alert('Produk "' + data.prodName + '" tersimpan.');
+}
+
+function renderSavedList(){
+  const list = loadSaved();
+  const container = document.getElementById('savedList');
+  if(list.length === 0){
+    container.innerHTML = '<p class="empty-note">Belum ada produk tersimpan.</p>';
+    return;
+  }
+  container.innerHTML = list.map((p,i)=>`
+    <div class="saved-item">
+      <span>${p.prodName}</span>
+      <span>
+        <button onclick="loadProduct(${i})">Buka</button>
+        <button class="del2" onclick="deleteProduct(${i})">Hapus</button>
+      </span>
+    </div>
+  `).join('');
+}
+
+function loadProduct(idx){
+  const list = loadSaved();
+  const p = list[idx];
+  if(!p) return;
+
+  document.getElementById('prodName').value = p.prodName;
+  document.getElementById('jumlahUnit').value = p.jumlahUnit;
+  document.getElementById('margin').value = p.margin;
+
+  document.getElementById('bahanBody').innerHTML = '';
+  bahanRows = [];
+  p.bahan.forEach(b=>addBahan(b.nama, b.jumlah, b.satuan, b.harga));
+
+  document.getElementById('biayaBody').innerHTML = '';
+  biayaRows = [];
+  p.biaya.forEach(b=>addBiaya(b.nama, b.jumlah));
+
+  calc();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function deleteProduct(idx){
+  const list = loadSaved();
+  if(!confirm('Hapus produk "' + list[idx].prodName + '"?')) return;
+  list.splice(idx,1);
+  persistSaved(list);
+  renderSavedList();
+}
+
+// ---- PDF export ----
+function exportPDF(){
+  const data = calc();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:'mm', format:'a5'});
+  let y = 15;
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(14);
+  doc.text('NOTA HPP', 74, y, {align:'center'}); y+=7;
+  doc.setFontSize(10);
+  doc.setFont('helvetica','normal');
+  doc.text(data.prodName || 'Produk Tanpa Nama', 74, y, {align:'center'}); y+=8;
+  doc.setDrawColor(180);
+  doc.line(10,y,138,y); y+=6;
+
+  doc.setFont('helvetica','bold'); doc.text('Bahan Baku', 10, y); y+=5;
+  doc.setFont('helvetica','normal');
+  data.bahan.forEach(b=>{
+    doc.text(`${b.nama} (${b.jumlah}${b.satuan?' '+b.satuan:''})`, 10, y);
+    doc.text(rupiah(b.subtotal), 128, y, {align:'right'});
+    y+=5;
+  });
+  y+=2; doc.line(10,y,138,y); y+=6;
+
+  doc.setFont('helvetica','bold'); doc.text('Biaya Tambahan', 10, y); y+=5;
+  doc.setFont('helvetica','normal');
+  if(data.biaya.length===0){ doc.text('Tidak ada', 10, y); y+=5; }
+  data.biaya.forEach(b=>{
+    doc.text(b.nama, 10, y);
+    doc.text(rupiah(b.jumlah), 128, y, {align:'right'});
+    y+=5;
+  });
+  y+=2; doc.line(10,y,138,y); y+=7;
+
+  doc.setFont('helvetica','bold');
+  doc.text('Total Biaya', 10, y); doc.text(rupiah(data.totalKeseluruhan), 128, y, {align:'right'}); y+=6;
+  doc.text('Jumlah Unit', 10, y); doc.text(String(data.jumlahUnit), 128, y, {align:'right'}); y+=8;
+
+  doc.setFontSize(12);
+  doc.text('HPP per Unit', 10, y); doc.text(rupiah(data.hpp), 128, y, {align:'right'}); y+=7;
+  doc.text('Harga Jual Disarankan', 10, y); doc.text(rupiah(data.hargaJual), 128, y, {align:'right'}); y+=7;
+  doc.setFontSize(10); doc.setFont('helvetica','normal');
+  doc.text(`Margin: ${data.margin}%  ·  Profit/unit: ${rupiah(data.profitUnit)}  ·  Profit/batch: ${rupiah(data.profitBatch)}`, 10, y, {maxWidth:128}); y+=10;
+
+  doc.setFontSize(8); doc.setTextColor(140);
+  doc.text('Dibuat dengan Kalkulator HPP', 74, y, {align:'center'});
+
+  const filename = (data.prodName || 'produk').replace(/[^a-z0-9]+/gi,'-').toLowerCase();
+  doc.save(`hpp-${filename}.pdf`);
+}
+
+// ---- init ----
+document.getElementById('prodName').addEventListener('input', calc);
+addBahan();
+addBiaya();
+calc();
+renderSavedList();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
