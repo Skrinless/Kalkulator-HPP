@@ -20,23 +20,38 @@
     --red:#A63D40;
     --line:#C9BFA6;
     --white:#FBF9F3;
+    --font-display: 'IBM Plex Sans','Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;
+    --font-body: 'IBM Plex Sans','Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;
+    --font-mono: 'IBM Plex Mono','Courier New',monospace;
+  }
+  body.theme-biru{
+    --ledger:#2F5C7A;
+    --ledger-dark:#20415A;
+    --amber:#C98A3E;
+  }
+  body.theme-terracotta{
+    --ledger:#B5603A;
+    --ledger-dark:#8C4527;
+    --amber:#3F6B4F;
+  }
+  body.theme-charcoal{
+    --ledger:#43433F;
+    --ledger-dark:#262624;
+    --amber:#B8863B;
   }
   *{box-sizing:border-box;}
+  html, body{overflow-x:hidden;}
   body{
     margin:0;
     background:var(--paper);
     color:var(--ink);
-    font-family:'IBM Plex Sans', 'Segoe UI', sans-serif;
+    font-family:var(--font-body);
     -webkit-font-smoothing:antialiased;
-  }
-  @font-face{
-    font-family:'Ledger Slab';
-    src:local('Zilla Slab'), local('Roboto Slab');
   }
   header.top{
     background:var(--ledger-dark);
     color:var(--white);
-    padding:22px 20px 26px;
+    padding:22px 56px 26px 20px;
     position:relative;
     overflow:hidden;
   }
@@ -50,16 +65,60 @@
   }
   header.top h1{
     margin:0;
-    font-family:'Zilla Slab','Roboto Slab',Georgia,serif;
-    font-weight:700;
-    font-size:clamp(22px,5vw,30px);
-    letter-spacing:.2px;
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:clamp(30px,9vw,44px);
+    letter-spacing:-.01em;
+    line-height:1.05;
   }
   header.top p{
-    margin:6px 0 0;
+    margin:8px 0 0;
     color:#D8CFAE;
     font-size:13.5px;
+    max-width:520px;
   }
+  .settings-btn{
+    position:absolute;
+    top:20px; right:16px;
+    width:38px; height:38px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.08);
+    color:var(--white);
+    font-size:18px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    z-index:5;
+  }
+  .settings-btn:hover{background:rgba(255,255,255,.16);}
+  .settings-panel{
+    position:absolute;
+    top:64px; right:16px;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px;
+    box-shadow:0 12px 28px -10px rgba(0,0,0,.35);
+    z-index:20;
+    display:none;
+    min-width:190px;
+  }
+  .settings-panel.open{display:block;}
+  .settings-panel .st-label{
+    font-size:11px; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--ink-soft); font-weight:700; margin-bottom:8px;
+  }
+  .swatch-row{display:flex; gap:10px;}
+  .swatch{
+    width:30px; height:30px; border-radius:50%;
+    cursor:pointer; border:2px solid transparent;
+    position:relative;
+  }
+  .swatch.active{border-color:var(--ink);}
+  .swatch-hijau{background:#2C4D38;}
+  .swatch-biru{background:#20415A;}
+  .swatch-terracotta{background:#8C4527;}
+  .swatch-charcoal{background:#262624;}
   .wrap{
     max-width:1040px;
     margin:0 auto;
@@ -78,7 +137,8 @@
     padding:18px 16px;
   }
   .card h2{
-    font-family:'Zilla Slab','Roboto Slab',Georgia,serif;
+    font-family:var(--font-display);
+    font-weight:800;
     font-size:16.5px;
     margin:0 0 4px;
     color:var(--ledger-dark);
@@ -87,7 +147,7 @@
     gap:8px;
   }
   .card h2 .num{
-    font-family:'IBM Plex Mono',monospace;
+    font-family:var(--font-mono);
     font-size:12px;
     background:var(--ledger);
     color:var(--white);
@@ -105,16 +165,18 @@
     border:1px solid var(--line);
     border-radius:7px;
     font-size:15px;
-    font-family:'Zilla Slab','Roboto Slab',Georgia,serif;
-    font-weight:600;
+    font-family:var(--font-display);
+    font-weight:700;
     background:var(--paper);
     color:var(--ink);
     margin-bottom:14px;
   }
   table.rows{
     width:100%;
+    max-width:100%;
     border-collapse:collapse;
     margin-bottom:8px;
+    table-layout:fixed;
   }
   table.rows th{
     text-align:left;
@@ -128,28 +190,63 @@
   table.rows td{
     padding:4px 4px;
     vertical-align:middle;
+    max-width:0;
   }
   table.rows input{
     width:100%;
+    min-width:0;
     padding:8px 8px;
     border:1px solid var(--line);
     border-radius:6px;
     font-size:14px;
     background:var(--paper);
     color:var(--ink);
-    font-family:'IBM Plex Mono',monospace;
+    font-family:var(--font-mono);
   }
   table.rows input.nm{
-    font-family:'IBM Plex Sans','Segoe UI',sans-serif;
+    font-family:var(--font-body);
   }
   .col-sub{
-    font-family:'IBM Plex Mono',monospace;
+    font-family:var(--font-mono);
     font-size:13px;
     color:var(--ink-soft);
     white-space:nowrap;
     text-align:right;
     padding-right:4px;
     min-width:78px;
+  }
+  @media(max-width:640px){
+    table.rows, table.rows tbody{display:block; width:100%;}
+    table.rows thead{display:none;}
+    table.rows tr{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px 10px;
+      padding:10px 0;
+      border-bottom:1px dashed var(--line);
+    }
+    table.rows tr:first-child{padding-top:0;}
+    table.rows td{
+      display:block;
+      max-width:none;
+      padding:0;
+      flex:1 1 130px;
+    }
+    table.rows td[data-label]::before{
+      content:attr(data-label);
+      display:block;
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:.05em;
+      color:var(--ink-soft);
+      font-weight:700;
+      margin-bottom:3px;
+    }
+    table.rows td.del-cell{
+      flex:0 0 auto;
+      margin-left:auto;
+      align-self:flex-end;
+    }
   }
   .del{
     background:none;
@@ -247,7 +344,8 @@
   .receipt::after{bottom:-5px; transform:rotate(180deg);}
   .receipt h3{
     text-align:center;
-    font-family:'Zilla Slab','Roboto Slab',Georgia,serif;
+    font-family:var(--font-display);
+    font-weight:800;
     font-size:16px;
     letter-spacing:.08em;
     margin:0 0 2px;
@@ -288,9 +386,9 @@
   }
   .result-block .big{
     font-size:22px;
-    font-weight:700;
+    font-weight:800;
     color:var(--ledger-dark);
-    font-family:'IBM Plex Mono',monospace;
+    font-family:var(--font-mono);
   }
   .result-block .lbl{
     font-size:11px;
@@ -324,7 +422,7 @@
   .saved-item .del2{color:var(--red);}
   .empty-note{font-size:12.5px; color:var(--ink-soft); font-style:italic;}
   @media print{
-    header.top, .card.input-card, .btn-row, .saved-list-card{display:none !important;}
+    header.top, .card.input-card, .btn-row, .saved-list-card, .settings-btn, .settings-panel{display:none !important;}
     body{background:#fff;}
     .wrap{display:block; padding:0;}
     .receipt{box-shadow:none; border:1px solid #999;}
@@ -334,6 +432,16 @@
 <body>
 
 <header class="top">
+  <button class="settings-btn" id="settingsBtn" aria-label="Ganti tema warna" onclick="togglePanel()">⚙</button>
+  <div class="settings-panel" id="settingsPanel">
+    <div class="st-label">Warna Tema</div>
+    <div class="swatch-row">
+      <button class="swatch swatch-hijau active" data-theme="" title="Hijau Ledger" onclick="setTheme('')"></button>
+      <button class="swatch swatch-biru" data-theme="theme-biru" title="Biru Laut" onclick="setTheme('theme-biru')"></button>
+      <button class="swatch swatch-terracotta" data-theme="theme-terracotta" title="Terracotta Hangat" onclick="setTheme('theme-terracotta')"></button>
+      <button class="swatch swatch-charcoal" data-theme="theme-charcoal" title="Charcoal Gelap" onclick="setTheme('theme-charcoal')"></button>
+    </div>
+  </div>
   <h1>Kalkulator HPP</h1>
   <p>Berhenti kira-kira harga jual. Hitung HPP dan untung dengan pasti, langsung dari HP-mu.</p>
 </header>
@@ -430,11 +538,11 @@ function addBahan(nama='', jumlah='', satuan='', harga=''){
   const tr = document.createElement('tr');
   tr.id = id;
   tr.innerHTML = `
-    <td><input class="nm" data-f="nama" value="${nama}" placeholder="mis. Beras"></td>
-    <td><input type="number" data-f="jumlah" value="${jumlah}" placeholder="0" oninput="calc()"></td>
-    <td><input data-f="satuan" value="${satuan}" placeholder="kg/pcs"></td>
-    <td><input type="number" data-f="harga" value="${harga}" placeholder="0" oninput="calc()"></td>
-    <td><button class="del" onclick="removeRow('${id}', bahanRows)">×</button></td>
+    <td data-label="Bahan"><input class="nm" data-f="nama" value="${nama}" placeholder="mis. Beras"></td>
+    <td data-label="Jumlah"><input type="number" data-f="jumlah" value="${jumlah}" placeholder="0" oninput="calc()"></td>
+    <td data-label="Satuan"><input data-f="satuan" value="${satuan}" placeholder="kg/pcs"></td>
+    <td data-label="Harga/Satuan"><input type="number" data-f="harga" value="${harga}" placeholder="0" oninput="calc()"></td>
+    <td class="del-cell"><button class="del" onclick="removeRow('${id}', bahanRows)">×</button></td>
   `;
   document.getElementById('bahanBody').appendChild(tr);
   calc();
@@ -446,9 +554,9 @@ function addBiaya(nama='', jumlah=''){
   const tr = document.createElement('tr');
   tr.id = id;
   tr.innerHTML = `
-    <td><input class="nm" data-f="nama" value="${nama}" placeholder="mis. Ongkos Kemasan"></td>
-    <td><input type="number" data-f="jumlah" value="${jumlah}" placeholder="0" oninput="calc()"></td>
-    <td><button class="del" onclick="removeRow('${id}', biayaRows)">×</button></td>
+    <td data-label="Keterangan"><input class="nm" data-f="nama" value="${nama}" placeholder="mis. Ongkos Kemasan"></td>
+    <td data-label="Jumlah (Rp)"><input type="number" data-f="jumlah" value="${jumlah}" placeholder="0" oninput="calc()"></td>
+    <td class="del-cell"><button class="del" onclick="removeRow('${id}', biayaRows)">×</button></td>
   `;
   document.getElementById('biayaBody').appendChild(tr);
   calc();
@@ -658,12 +766,47 @@ function exportPDF(){
   doc.save(`hpp-${filename}.pdf`);
 }
 
+// ---- Theme switching ----
+const THEME_KEY = 'hpp_theme_v1';
+const THEME_COLORS = {
+  '': '#2C4D38',
+  'theme-biru': '#20415A',
+  'theme-terracotta': '#8C4527',
+  'theme-charcoal': '#262624'
+};
+
+function setTheme(themeClass){
+  document.body.classList.remove('theme-biru','theme-terracotta','theme-charcoal');
+  if(themeClass) document.body.classList.add(themeClass);
+  localStorage.setItem(THEME_KEY, themeClass);
+
+  document.querySelectorAll('.swatch').forEach(sw=>{
+    sw.classList.toggle('active', sw.dataset.theme === themeClass);
+  });
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if(metaTheme) metaTheme.setAttribute('content', THEME_COLORS[themeClass] || THEME_COLORS['']);
+}
+
+function togglePanel(){
+  document.getElementById('settingsPanel').classList.toggle('open');
+}
+
+document.addEventListener('click', (e)=>{
+  const panel = document.getElementById('settingsPanel');
+  const btn = document.getElementById('settingsBtn');
+  if(panel.classList.contains('open') && !panel.contains(e.target) && e.target !== btn){
+    panel.classList.remove('open');
+  }
+});
+
 // ---- init ----
 document.getElementById('prodName').addEventListener('input', calc);
 addBahan();
 addBiaya();
 calc();
 renderSavedList();
+setTheme(localStorage.getItem(THEME_KEY) || '');
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
